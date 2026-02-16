@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Nova Minds Hostel ERP</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Poppins',sans-serif}
+
+:root{
+--primary:#2563eb;
+--secondary:#22c55e;
+--dark:#0f172a;
+--light:#f1f5f9;
+}
+
+body{
+background:linear-gradient(135deg,#3b82f6,#22c55e);
+min-height:100vh;
+color:#fff;
+}
+
+/* FRONT PAGE */
+
+.front-page{
+height:100vh;
+display:flex;
+flex-direction:column;
+justify-content:center;
+align-items:center;
+text-align:center;
+position:relative;
+}
+
+.top-bar{
+position:absolute;
+top:0;
+width:100%;
+display:flex;
+justify-content:space-between;
+align-items:center;
+padding:20px 40px;
+}
+
+.logo{
+font-size:20px;
+font-weight:600;
+display:flex;
+align-items:center;
+gap:10px;
+}
+
+.login-icon{
+background:white;
+color:#2563eb;
+width:45px;
+height:45px;
+border-radius:50%;
+display:flex;
+align-items:center;
+justify-content:center;
+cursor:pointer;
+font-size:18px;
+transition:0.3s;
+box-shadow:0 5px 15px rgba(0,0,0,0.2);
+}
+
+.login-icon:hover{
+transform:scale(1.1);
+background:#2563eb;
+color:white;
+}
+
+.hero h1{
+font-size:45px;
+margin-bottom:15px;
+}
+
+.hero p{
+font-size:18px;
+margin-bottom:25px;
+max-width:600px;
+}
+
+/* MODAL */
+
+.modal{
+position:fixed;
+inset:0;
+background:rgba(0,0,0,0.6);
+display:flex;
+align-items:center;
+justify-content:center;
+opacity:0;
+pointer-events:none;
+transition:0.4s;
+}
+
+.modal.active{
+opacity:1;
+pointer-events:auto;
+}
+
+.modal-box{
+background:rgba(255,255,255,0.1);
+backdrop-filter:blur(20px);
+padding:30px;
+border-radius:20px;
+width:350px;
+color:white;
+}
+
+/* INPUT */
+
+input,select{
+width:100%;
+padding:10px;
+margin:10px 0;
+border-radius:10px;
+border:none;
+outline:none;
+}
+
+button{
+width:100%;
+padding:10px;
+border:none;
+border-radius:10px;
+background:var(--primary);
+color:white;
+font-weight:600;
+cursor:pointer;
+transition:0.3s;
+}
+
+button:hover{
+background:#1d4ed8;
+transform:scale(1.05);
+}
+
+/* APP */
+
+.app{display:none}
+
+.sidebar{
+position:fixed;
+width:230px;
+height:100%;
+background:linear-gradient(180deg,#0f172a,#1e293b);
+padding-top:30px;
+}
+
+.sidebar h3{
+text-align:center;
+margin-bottom:30px;
+}
+
+.sidebar a{
+display:flex;
+align-items:center;
+gap:12px;
+padding:12px 20px;
+color:#fff;
+text-decoration:none;
+cursor:pointer;
+}
+
+.sidebar a:hover{
+background:var(--primary);
+}
+
+.main{
+margin-left:230px;
+padding:30px;
+color:#000;
+}
+
+.header{
+background:white;
+padding:15px 20px;
+border-radius:15px;
+box-shadow:0 5px 15px rgba(0,0,0,0.1);
+margin-bottom:20px;
+}
+
+.grid{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
+gap:20px;
+}
+
+.card{
+background:white;
+padding:20px;
+border-radius:15px;
+box-shadow:0 10px 25px rgba(0,0,0,0.1);
+cursor:pointer;
+}
+
+.stat{
+font-size:28px;
+font-weight:600;
+color:var(--primary);
+}
+
+.badge{
+background:var(--secondary);
+color:white;
+padding:5px 10px;
+border-radius:20px;
+font-size:12px;
+}
+
+.section{display:none;}
+.section.active{display:block;}
+
+.footer{
+text-align:center;
+margin-top:30px;
+font-size:13px;
+color:#555;
+}
+</style>
+</head>
+
+<body>
+
+<!-- FRONT PAGE -->
+<div class="front-page" id="frontPage">
+
+<div class="top-bar">
+<div class="logo">
+<i class="fa fa-building"></i> Nova Minds Hostel ERP
+</div>
+
+<div class="login-icon" onclick="openLogin()">
+<i class="fa fa-user"></i>
+</div>
+</div>
+
+<div class="hero">
+<h1>Smart Hostel Management System</h1>
+<p>Manage Rooms, Complaints, Attendance & Operations — All in One Platform</p>
+<button onclick="openLogin()">Get Started</button>
+</div>
+
+</div>
+
+<!-- LOGIN MODAL -->
+<div class="modal" id="loginModal">
+<div class="modal-box">
+<h2 style="text-align:center;">Login</h2>
+<input id="user" placeholder="Username">
+<input id="pass" type="password" placeholder="Password">
+<select id="role">
+<option>Student</option>
+<option>House Master</option>
+<option>Office Worker</option>
+<option>Chief Warden</option>
+</select>
+<button onclick="login()">Login</button>
+</div>
+</div>
+
+<!-- APP -->
+<div class="app" id="app">
+
+<div class="sidebar">
+<h3>Nova Minds</h3>
+<a onclick="show('dashboard')"><i class="fa fa-chart-line"></i>Dashboard</a>
+<a onclick="show('operations')"><i class="fa fa-list"></i>Operations</a>
+<a onclick="logout()"><i class="fa fa-right-from-bracket"></i>Logout</a>
+</div>
+
+<div class="main">
+
+<div class="header">
+<h2 id="panelTitle"></h2>
+</div>
+
+<div id="dashboard" class="section active">
+<div class="grid">
+<div class="card">
+<div class="stat">120</div>
+Total Rooms
+</div>
+<div class="card">
+<div class="stat">6</div>
+Active Complaints
+</div>
+<div class="card">
+<div class="stat">78%</div>
+Occupancy Rate
+</div>
+</div>
+</div>
+
+<div id="operations" class="section">
+<div class="grid" id="ops"></div>
+</div>
+
+<div class="footer">
+© 2026 Nova Minds Hostel ERP | Hackathon Project
+</div>
+
+</div>
+</div>
+
+<script>
+
+function openLogin(){
+loginModal.classList.add("active");
+}
+
+loginModal.addEventListener("click",(e)=>{
+if(e.target.id==="loginModal"){
+loginModal.classList.remove("active");
+}
+});
+
+function login(){
+if(!user.value || !pass.value){
+alert("Enter credentials");
+return;
+}
+frontPage.style.display="none";
+loginModal.classList.remove("active");
+app.style.display="block";
+panelTitle.innerHTML=role.value+" Panel <span class='badge'>"+role.value+"</span>";
+loadOps(role.value);
+}
+
+function logout(){
+location.reload();
+}
+
+function show(section){
+document.querySelectorAll(".section").forEach(s=>s.classList.remove("active"));
+document.getElementById(section).classList.add("active");
+}
+
+function loadOps(role){
+
+let data={
+Student:["Apply Room","Raise Complaint","Attendance","Feedback"],
+"House Master":["Approve Rooms","Mark Attendance","Generate Report"],
+"Office Worker":["Add Inventory","Update Maintenance"],
+"Chief Warden":["Emergency Alert","User Management"]
+};
+
+let html="";
+data[role].forEach(task=>{
+html+=`<div class="card">${task}</div>`;
+});
+ops.innerHTML=html;
+}
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Nova Minds ERP - Firebase</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+
+<style>
+body{
+margin:0;
+font-family:'Inter',sans-serif;
+background:#f4f6f9;
+}
+
+.login{
+height:100vh;
+display:flex;
+justify-content:center;
+align-items:center;
+background:linear-gradient(135deg,#1e3a8a,#2563eb);
+}
+
+.box{
+background:white;
+padding:40px;
+border-radius:10px;
+width:350px;
+}
+
+.box input, .box select{
+width:100%;
+padding:10px;
+margin:10px 0;
+}
+
+button{
+width:100%;
+padding:10px;
+background:#2563eb;
+color:white;
+border:none;
+cursor:pointer;
+}
+
+.app{
+display:none;
+padding:20px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="login" id="loginPage">
+<div class="box">
+<h2>Nova Minds ERP</h2>
+<input type="email" id="email" placeholder="Email">
+<input type="password" id="password" placeholder="Password">
+<select id="role">
+<option>Student</option>
+<option>House Master</option>
+<option>Office Worker</option>
+<option>Chief Warden</option>
+</select>
+<button onclick="register()">Register</button>
+<button onclick="login()">Login</button>
+</div>
+</div>
+
+<div class="app" id="app">
+<h2>Dashboard</h2>
+<p id="userInfo"></p>
+
+<h3>Raise Complaint</h3>
+<input id="complaintTitle" placeholder="Title">
+<button onclick="submitComplaint()">Submit Complaint</button>
+
+<h3>Your Complaints</h3>
+<ul id="complaintList"></ul>
+
+<button onclick="logout()">Logout</button>
+</div>
+
+<script type="module">
+
+// 🔥 PASTE YOUR FIREBASE CONFIG HERE
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+import { getFirestore, doc, setDoc, getDoc, addDoc, collection, getDocs, query, where } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "PASTE",
+  authDomain: "PASTE",
+  projectId: "PASTE",
+  storageBucket: "PASTE",
+  messagingSenderId: "PASTE",
+  appId: "PASTE"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+async function register(){
+const email = document.getElementById("email").value;
+const password = document.getElementById("password").value;
+const role = document.getElementById("role").value;
+
+const userCredential = await createUserWithEmailAndPassword(auth,email,password);
+await setDoc(doc(db,"users",userCredential.user.uid),{
+  email,
+  role
+});
+alert("Registered successfully");
+}
+
+async function login(){
+const email = document.getElementById("email").value;
+const password = document.getElementById("password").value;
+
+const userCredential = await signInWithEmailAndPassword(auth,email,password);
+const userDoc = await getDoc(doc(db,"users",userCredential.user.uid));
+
+loginPage.style.display="none";
+app.style.display="block";
+
+document.getElementById("userInfo").innerText="Logged in as: "+userDoc.data().role;
+
+loadComplaints(userCredential.user.uid);
+}
+
+async function submitComplaint(){
+const user = auth.currentUser;
+const title = document.getElementById("complaintTitle").value;
+
+await addDoc(collection(db,"complaints"),{
+  userId:user.uid,
+  title,
+  status:"Pending"
+});
+
+alert("Complaint Submitted");
+loadComplaints(user.uid);
+}
+
+async function loadComplaints(uid){
+const q = query(collection(db,"complaints"), where("userId","==",uid));
+const querySnapshot = await getDocs(q);
+let list = document.getElementById("complaintList");
+list.innerHTML="";
+querySnapshot.forEach((doc)=>{
+  let li=document.createElement("li");
+  li.innerText=doc.data().title+" - "+doc.data().status;
+  list.appendChild(li);
+});
+}
+
+function logout(){
+signOut(auth);
+location.reload();
+}
+
+</script>
+
+</body>
+</html>
